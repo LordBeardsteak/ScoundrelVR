@@ -54,7 +54,28 @@ In the settings menu: a stick chooses and changes, A selects, the triggers chang
 
 - Leave "Draw one eye per picture" on (page FPS).
 - If you need more, use a faster DLSS mode or lower the game's settings.
-- [OFXR Bridge](https://github.com/djules75/OFXR-Bridge) is a separate program that adds generated frames in VR. It is not part of this mod, but the two work together. If you have it, "Start OFXR with the game" on the Screen page starts it for you.
+- For more frames still, see [OFXR](#ofxr-optional) below.
+
+## OFXR (optional)
+
+[OFXR Bridge](https://github.com/djules75/OFXR-Bridge) is a separate, free program by other people. It makes extra frames between the ones the game draws. OutlawsVR works without it and does not include it. It is a beta, and it can add visual faults of its own around moving things.
+
+**Set it up once**
+
+1. Download the zip from the OFXR page and unpack all of it into a folder of its own, for example `Documents\OFXR`. Do not put it in the game folder.
+2. Switch off the frame smoothing of your headset software: SSW in Virtual Desktop, ASW in Meta Link, Motion Smoothing in SteamVR.
+3. Run `OFXRBridgeTray.exe` and choose **Enable** in its tray menu.
+4. In its settings, set the multiplier to **2X**. OutlawsVR was tested with 2X and the Hybrid method.
+
+**Every time you play**
+
+OFXR must be running and enabled **before** the game starts. Switching it on later does nothing until you restart the game.
+
+OutlawsVR can start it for you: open the settings in the headset, page Screen, and switch on "Start OFXR with the game". It works from the next start of the game. It looks in Downloads, Desktop and Documents for a folder with "ofxr" in its name. If yours is somewhere else, start OFXR yourself once before the game while this option is on, and OutlawsVR remembers the place.
+
+**Does it work?** The newest log in `OutlawsVR\logs` says "OFXR is loaded". If it says "OFXR is not loaded", OFXR was not enabled before the game started.
+
+Problems with OFXR itself belong on the OFXR page. If you see a visual fault, try without OFXR first, so you know which of the two it comes from.
 
 ## Known limits
 
