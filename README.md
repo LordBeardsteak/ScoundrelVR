@@ -12,7 +12,7 @@ A free, unofficial VR mod for Star Wars Outlaws on PC. It uses OpenXR and change
 - Cockpit view in space, with the inside of the Trailblazer around you
 - First person on speeders
 - Motion controllers work as an Xbox controller, with rumble
-- "One eye per picture": the game draws one eye at a time and the mod rebuilds the other. This is the biggest speed gain and is on by default
+- Alternate Eye Rendering (experimental) for a much higher framerate, see [Performance](#performance)
 - HUD size and position, and a settings menu inside the headset
 - Menus, films and loading screens on a big flat screen
 
@@ -50,11 +50,13 @@ In space, yaw is on the left stick and roll on the right. You can switch that ba
 
 In the settings menu: a stick chooses and changes, A selects, the triggers change page, B saves and closes. Start with **Recentre view** on the View page.
 
-## Speed
+## Performance
 
-- Leave "Draw one eye per picture" on (page FPS).
-- If you need more, use a faster DLSS mode or lower the game's settings.
-- For more frames still, see [OFXR](#ofxr-optional) below.
+This game is very poorly optimised for VR, and this mod uses overlapping optimisation fixes to produce a smooth framerate.
+
+**Alternate Eye Rendering (AER)** is an experimental extra, and the biggest of them. The game draws one eye at a time and the mod rebuilds the other from it. Together with [OFXR](#ofxr-optional) frame generation it allows for 90 fps in the headset on high-end systems. It is on by default. To compare or switch it off: settings menu, page FPS, "Draw one eye per picture".
+
+If you need more speed, use a faster DLSS mode or lower the game's settings.
 
 ## OFXR (optional)
 
@@ -79,7 +81,14 @@ Problems with OFXR itself belong on the OFXR page. If you see a visual fault, tr
 
 ## Known limits
 
-- With one eye per picture on, there can be small errors around things that are very close or move fast. Switch it off to compare
+**Alternate Eye Rendering, to be fixed**
+
+- Flickering ghosting effect on some objects (spider webs, some lamps, occasional hard surfaces)
+- The skybox can flicker, very rarely. Pausing and unpausing the game fixes it
+
+**General**
+
+- The camera lags behind the body on a speeder at high speed, so the holstered guns come into view
 - HUD markers can trail a little when you turn your head quickly
 - A large grey cube can float in space near Tatooine and Kijimi. It comes with the ship interior. Switching off "Whole ship interior" (page Interior) removes it
 - Clouds can look cut off or flicker near planets
@@ -108,7 +117,7 @@ This makes `dist/OutlawsVR.dll` and `dist/version.dll`. How the mod works inside
 
 ## Credits and legal
 
-- "One eye per picture" is based on CyberpunkVRPort by dariulone (MIT)
+- Alternate Eye Rendering is based on CyberpunkVRPort by dariulone (MIT)
 - Hooks: MinHook by Tsuda Kageyu, with HDE by Vyacheslav Patkov (BSD)
 - OpenXR loader by Khronos (Apache 2.0), JsonCpp, NVIDIA Streamline headers (MIT)
 - AvatarVR by andyalpa showed what is possible in this engine. None of its code is used

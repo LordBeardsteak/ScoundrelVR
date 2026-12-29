@@ -7,7 +7,7 @@ For Star Wars Outlaws 1.0.7.0 (build stamp 0x684de875). Addresses are offsets fr
 - `version.dll` is the loader. It passes every call on to Windows and loads `OutlawsVR\OutlawsVR.dll`. If there are files called `OutlawsVR_Test<N>.dll`, the highest number wins.
 - The camera of the main view is swapped for the camera of one eye, and put back afterwards. The game's own camera stays in third person, so aiming and missions work as always.
 - **Both eyes drawn:** two engine ticks make a pair, a long one for the first eye and 1 ms for the second.
-- **One eye per picture:** the eyes take turns. The other one is rebuilt from the picture, its depth and that eye's own last picture (`osr.h`).
+- **Alternate Eye Rendering ("one eye per picture" in the menu and the source):** the eyes take turns. The other one is rebuilt from the picture, its depth and that eye's own last picture (`osr.h`).
 - Depth and motion come from the tags that the game gives to NVIDIA Streamline. That is why DLSS or DLAA must be on.
 
 ## The HUD on its own (`apart.h`)
@@ -20,7 +20,7 @@ The game draws its interface into a layer of its own and lays it over the pictur
 |---|---|
 | `mod.cpp` | Start, Streamline and Present hooks |
 | `cam.h` | Table of engine functions, eye pairs, camera |
-| `osr.h`, `apart.h` | One eye per picture, HUD on its own |
+| `osr.h`, `apart.h` | Alternate Eye Rendering, HUD on its own |
 | `xr.h`, `menu.h`, `hud.h`, `pad.h` | Headset, settings menu, HUD, controllers |
 | `gun.h`, `ship.h`, `room.h`, `ride.h`, `phys.h` | Weapon, cockpit, ship interior, speeder, vehicle depth |
 | `see.h`, `start.h`, `ofx.h` | What is drawn and in how much detail, start screens, OFXR |
