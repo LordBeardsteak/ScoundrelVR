@@ -1,0 +1,21 @@
+// Start OFXR's own tray program before the headset session begins, if it is not running. It is a separate program (GPL, tig3rmast3r and Djules); we only launch it, like a double-click.
+#pragma once
+#include <tlhelp32.h>
+static HANDLE g_ofxReady; static std::atomic<bool> g_ofxAuto{true};
+static std::wstring procPath(const wchar_t *name) { std::wstring r; HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0); if (s == INVALID_HANDLE_VALUE) return r; PROCESSENTRY32W e{}; e.dwSize = sizeof e; for (BOOL k = Process32FirstW(s, &e); k; k = Process32NextW(s, &e)) if (!_wcsicmp(e.szExeFile, name)) { r = L"?"; if (HANDLE p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, e.th32ProcessID)) { wchar_t b[MAX_PATH]; DWORD n = MAX_PATH; if (QueryFullProcessImageNameW(p, 0, b, &n)) r = b; CloseHandle(p); } break; } CloseHandle(s); return r; }
+static bool ofxRegistered() { for (HKEY root : {HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE}) { HKEY k; if (RegOpenKeyExW(root, L"Software\\Khronos\\OpenXR\\1\\ApiLayers\\Implicit", 0, KEY_READ, &k)) continue; bool hit = false; for (DWORD i = 0; !hit; i++) { wchar_t n[600]; DWORD c = 600, t = 0, v = 1, z = 4; if (RegEnumValueW(k, i, n, &c, nullptr, &t, (BYTE *)&v, &z)) break; _wcslwr(n); hit = v == 0 && (wcsstr(n, L"ofxr") || wcsstr(n, L"xrframebridge")); } RegCloseKey(k); if (hit) return true; } return false; }
+static std::wstring ofxFind() {
+    wchar_t b[MAX_PATH]; GetPrivateProfileStringW(L"vr", L"ofxr_path", L"", b, MAX_PATH, std::wstring(g_ini, g_ini + strlen(g_ini)).c_str()); if (*b && GetFileAttributesW(b) != INVALID_FILE_ATTRIBUTES) return b;
+    if (!GetEnvironmentVariableW(L"USERPROFILE", b, MAX_PATH)) return L""; std::wstring best, home = b; FILETIME bt{}; auto test = [&](const std::wstring &d) { WIN32_FILE_ATTRIBUTE_DATA a; std::wstring p = d + L"\\OFXRBridgeTray.exe"; if (GetFileAttributesExW(p.c_str(), GetFileExInfoStandard, &a) && (best.empty() || CompareFileTime(&a.ftLastWriteTime, &bt) > 0)) { best = p; bt = a.ftLastWriteTime; } };
+    auto dirs = [](const std::wstring &pat, const std::wstring &base) { std::vector<std::wstring> o; WIN32_FIND_DATAW f; HANDLE h = FindFirstFileW(pat.c_str(), &f); if (h == INVALID_HANDLE_VALUE) return o; do if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && f.cFileName[0] != L'.') o.push_back(base + L"\\" + f.cFileName); while (FindNextFileW(h, &f) && o.size() < 200); FindClose(h); return o; };
+    for (const wchar_t *w : {L"\\Downloads", L"\\Desktop", L"\\Documents"}) for (auto &d : dirs(home + w + L"\\*ofxr*", home + w)) { test(d); for (auto &s : dirs(d + L"\\*", d)) test(s); } return best;
+}
+static DWORD WINAPI ofxThread(void *) {
+    auto save = [](const std::wstring &p) { WritePrivateProfileStringW(L"vr", L"ofxr_path", p.c_str(), std::wstring(g_ini, g_ini + strlen(g_ini)).c_str()); }; std::wstring p = procPath(L"OFXRBridgeTray.exe"); int64_t t0 = qpc();
+    if (!p.empty()) { logf_("OFXR: its tray is already running, %s", ofxRegistered() ? "switched on" : "but switched off there"); if (p.size() > 3) save(p); }
+    else if (p = ofxFind(); p.empty()) logf_("OFXR: OFXRBridgeTray.exe not found in Downloads, Desktop or Documents. Start it by hand once while the game runs, or put its path in OutlawsVR.ini as ofxr_path");
+    else { wchar_t win[MAX_PATH]; GetWindowsDirectoryW(win, MAX_PATH); std::wstring ex = std::wstring(win) + L"\\explorer.exe", cmd = L"\"" + ex + L"\" \"" + p + L"\""; STARTUPINFOW si{}; si.cb = sizeof si; PROCESS_INFORMATION pi{}; BOOL ok = CreateProcessW(ex.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi); if (ok) { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); } logf_("OFXR: starting %ls%s", p.c_str(), ok ? "" : ", refused");
+        if (ok) { bool on = false; while (!on && msSince(t0) < 25000) { Sleep(250); on = msSince(t0) > 4000 && !procPath(L"OFXRBridgeTray.exe").empty() && ofxRegistered(); } if (on) { Sleep(500); save(p); } logf_("OFXR: %s after %.1f s", on ? "ready" : "not ready, going on without it. Windows may be showing a question about it on the desktop,", msSince(t0) / 1000); } }
+    SetEvent(g_ofxReady); return 0;
+}
+static void ofxStart() { g_ofxReady = CreateEventW(nullptr, TRUE, FALSE, nullptr); HANDLE h = g_ofxAuto ? CreateThread(nullptr, 0, ofxThread, nullptr, 0, nullptr) : nullptr; if (h) CloseHandle(h); else SetEvent(g_ofxReady); }
